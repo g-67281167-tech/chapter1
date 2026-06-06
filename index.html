@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chapter 1 Measurement Flashcards</title>
+<style>
+:root {
+  --bg1:#0f172a;
+  --bg2:#1e3a8a;
+  --card:#ffffff;
+  --ink:#0f172a;
+  --muted:#64748b;
+  --line:#e2e8f0;
+  --accent:#2563eb;
+  --accent2:#14b8a6;
+  --good:#16a34a;
+  --bad:#dc2626;
+  --shadow: 0 24px 60px rgba(2, 6, 23, .35);
+}
+* { box-sizing: border-box; }
+body {
+  margin:0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color:#fff;
+  min-height:100vh;
+  background:
+    radial-gradient(circle at top left, rgba(20,184,166,.42), transparent 33%),
+    radial-gradient(circle at top right, rgba(37,99,235,.45), transparent 35%),
+    linear-gradient(135deg, var(--bg1), var(--bg2));
+}
+.wrapper { max-width: 1120px; margin: 0 auto; padding: 24px; }
+.hero {
+  display:flex; align-items:flex-start; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:18px;
+}
+.kicker {
+  display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border:1px solid rgba(255,255,255,.22);
+  border-radius:999px; background:rgba(255,255,255,.10); font-weight:700; font-size:13px;
+}
+h1 { margin:14px 0 8px; font-size: clamp(28px, 4vw, 48px); line-height:1.05; letter-spacing:-.04em; }
+.subtitle { color:rgba(255,255,255,.78); font-size:16px; max-width:720px; line-height:1.55; margin:0; }
+.panel {
+  background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.22); border-radius:24px; padding:16px;
+  backdrop-filter: blur(18px); box-shadow: var(--shadow);
+}
+.stats { display:grid; grid-template-columns: repeat(4, minmax(100px,1fr)); gap:12px; min-width:min(520px,100%); }
+.stat { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); border-radius:18px; padding:14px; }
+.stat b { display:block; font-size:24px; }
+.stat span { color:rgba(255,255,255,.72); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; }
+.controls { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0; align-items:center; }
+select, button {
+  border:none; border-radius:14px; padding:12px 14px; font-weight:800; font-size:14px; cursor:pointer;
+}
+select { background:#fff; color:var(--ink); min-width:220px; }
+button { background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.25); transition:.18s ease; }
+button:hover { transform: translateY(-1px); background:rgba(255,255,255,.24); }
+button.primary { background:#fff; color:var(--ink); border:0; }
+button.good { background:rgba(22,163,74,.92); border:0; }
+button.bad { background:rgba(220,38,38,.92); border:0; }
+button.accent { background:linear-gradient(135deg, var(--accent), var(--accent2)); border:0; }
+.main { display:grid; grid-template-columns: minmax(0, 1fr) 340px; gap:18px; align-items:start; }
+.card-stage { min-height: 420px; display:grid; place-items:center; perspective: 1200px; }
+.flashcard { width:100%; max-width:760px; min-height:360px; position:relative; transform-style:preserve-3d; transition: transform .55s cubic-bezier(.2,.7,.2,1); }
+.flashcard.flipped { transform: rotateY(180deg); }
+.face {
+  position:absolute; inset:0; border-radius:32px; background:var(--card); color:var(--ink); padding:34px;
+  display:flex; flex-direction:column; justify-content:space-between; backface-visibility:hidden;
+  box-shadow: var(--shadow); border:1px solid rgba(15,23,42,.08);
+}
+.back { transform: rotateY(180deg); background:linear-gradient(180deg,#ffffff,#f8fafc); }
+.topic { color:var(--accent); font-weight:900; text-transform:uppercase; font-size:13px; letter-spacing:.09em; }
+.label { color:var(--muted); font-weight:900; text-transform:uppercase; letter-spacing:.1em; font-size:12px; }
+.card-text { font-size: clamp(25px, 4vw, 42px); line-height:1.18; letter-spacing:-.035em; font-weight:900; margin:22px 0; }
+.back .card-text { font-size: clamp(22px, 3.2vw, 34px); color:#0f172a; }
+.card-foot { display:flex; align-items:center; justify-content:space-between; gap:14px; color:var(--muted); font-weight:800; font-size:13px; }
+.progressbar { height:12px; border-radius:999px; background:rgba(255,255,255,.22); overflow:hidden; margin-bottom:14px; }
+.progressbar div { height:100%; width:0%; background:linear-gradient(90deg,#fff,#a7f3d0); border-radius:999px; transition:.22s; }
+.side { display:flex; flex-direction:column; gap:14px; }
+.side h2 { margin:0 0 10px; font-size:18px; }
+.side p { margin:0; color:rgba(255,255,255,.76); line-height:1.5; font-size:14px; }
+.modebox { display:flex; flex-direction:column; gap:10px; }
+.choice { width:100%; text-align:left; background:#fff; color:var(--ink); border:1px solid var(--line); }
+.choice.correct { background:#dcfce7; border-color:#86efac; color:#14532d; }
+.choice.wrong { background:#fee2e2; border-color:#fecaca; color:#7f1d1d; }
+.quiz-card { display:none; background:#fff; color:var(--ink); border-radius:28px; padding:22px; box-shadow:var(--shadow); }
+.quiz-card.active { display:block; }
+.quiz-question { font-size:22px; font-weight:900; line-height:1.25; margin:8px 0 16px; }
+.smallnote { font-size:12px; color:rgba(255,255,255,.65); margin-top:8px; }
+.list { max-height:330px; overflow:auto; padding-right:4px; }
+.mini { background:rgba(255,255,255,.11); border:1px solid rgba(255,255,255,.17); border-radius:16px; padding:12px; margin-bottom:8px; }
+.mini b { display:block; font-size:13px; margin-bottom:4px; }
+.mini span { font-size:12px; color:rgba(255,255,255,.7); }
+.footer { text-align:center; color:rgba(255,255,255,.64); font-size:12px; margin:24px 0 6px; }
+@media (max-width: 880px) {
+  .main { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, minmax(120px,1fr)); }
+  .face { padding:26px; }
+  .card-stage { min-height: 390px; }
+  .flashcard { min-height:340px; }
+}
+@media print {
+  body { background:#fff; color:#000; }
+  .hero, .controls, .side, .footer, .progressbar { display:none; }
+  .wrapper { padding:0; } .main { display:block; }
+  .card-stage { display:block; min-height:auto; } .flashcard { page-break-inside:avoid; max-width:none; min-height:260px; transform:none !important; margin:10px; }
+  .face { position:relative; box-shadow:none; border:1px solid #222; page-break-inside:avoid; } .back { transform:none; margin-top:10px; }
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <section class="hero">
+    <div>
+      <span class="kicker">⚡ Form 4 Physics Flashcards</span>
+      <h1>Chapter 1: Measurement</h1>
+      <p class="subtitle">Interactive flashcards based on the uploaded mind map. Click the card to flip, shuffle the deck, or use Quiz Mode for a simple game-style revision.</p>
+    </div>
+    <div class="panel stats">
+      <div class="stat"><b id="totalCards">0</b><span>Total Cards</span></div>
+      <div class="stat"><b id="currentNo">1</b><span>Current</span></div>
+      <div class="stat"><b id="knownNo">0</b><span>I Know</span></div>
+      <div class="stat"><b id="missNo">0</b><span>Review</span></div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <select id="topicFilter" aria-label="Topic filter"></select>
+    <button class="primary" id="flipBtn">Flip Card</button>
+    <button id="prevBtn">← Previous</button>
+    <button id="nextBtn">Next →</button>
+    <button id="shuffleBtn">Shuffle</button>
+    <button class="accent" id="quizBtn">Start Quiz Mode</button>
+    <button id="resetBtn">Reset Score</button>
+  </div>
+
+  <div class="progressbar"><div id="progressFill"></div></div>
+
+  <main class="main">
+    <section class="card-stage" id="cardStage">
+      <div class="flashcard" id="flashcard">
+        <div class="face front">
+          <div>
+            <div class="topic" id="frontTopic">Topic</div>
+            <div class="label">Question / Front</div>
+            <div class="card-text" id="frontText">Question appears here.</div>
+          </div>
+          <div class="card-foot"><span>Click or press Space to reveal answer</span><span id="frontCount">1 / 44</span></div>
+        </div>
+        <div class="face back">
+          <div>
+            <div class="topic" id="backTopic">Topic</div>
+            <div class="label">Answer / Back</div>
+            <div class="card-text" id="backText">Answer appears here.</div>
+          </div>
+          <div class="card-foot"><span>Mark your understanding</span><span id="backCount">1 / 44</span></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="panel modebox">
+        <h2>Quick Actions</h2>
+        <button class="good" id="knowBtn">I Know This</button>
+        <button class="bad" id="dontKnowBtn">Need Review</button>
+        <p>Tip: Use <b>Space</b> to flip and arrow keys to move between cards.</p>
+      </div>
+
+      <div class="quiz-card" id="quizCard">
+        <div class="topic">Quiz Mode</div>
+        <div class="quiz-question" id="quizQuestion">Question</div>
+        <div id="choices"></div>
+        <button class="accent" id="quizNext" style="margin-top:12px; display:none;">Next Quiz Question</button>
+      </div>
+
+      <div class="panel">
+        <h2>Card List</h2>
+        <div class="list" id="cardList"></div>
+      </div>
+    </aside>
+  </main>
+  <div class="footer">Created as a free online flashcard file. Upload this HTML file to GitHub Pages or Google Drive/hosting to share with students.</div>
+</div>
+
+<script>
+const allCards = [{"topic": "Measurement Basics", "front": "What is measurement?", "back": "Measurement is the process of determining the value of a physical quantity."}, {"topic": "Measurement Basics", "front": "What is a physical quantity?", "back": "A physical quantity is a quantity that can be measured and has a magnitude and a unit."}, {"topic": "Measurement Basics", "front": "In the measurement Length = 5 m, what is the physical quantity?", "back": "Length."}, {"topic": "Measurement Basics", "front": "In the measurement Length = 5 m, what is the magnitude?", "back": "5."}, {"topic": "Measurement Basics", "front": "In the measurement Length = 5 m, what is the unit?", "back": "m."}, {"topic": "Measurement Basics", "front": "What is an SI unit?", "back": "An SI unit is a standard international unit used for measurement."}, {"topic": "Base and Derived Quantities", "front": "List the base quantities shown in the mind map.", "back": "Length, mass, temperature, time, current, light intensity, and amount of substance."}, {"topic": "Base and Derived Quantities", "front": "What is the symbol for length?", "back": "l."}, {"topic": "Base and Derived Quantities", "front": "What is the symbol for mass?", "back": "m."}, {"topic": "Base and Derived Quantities", "front": "What is the symbol for temperature?", "back": "T."}, {"topic": "Base and Derived Quantities", "front": "What is the symbol for time?", "back": "t."}, {"topic": "Base and Derived Quantities", "front": "What is the symbol for current?", "back": "I."}, {"topic": "Base and Derived Quantities", "front": "Give examples of derived quantities.", "back": "Speed, area, acceleration, volume, and density."}, {"topic": "Base and Derived Quantities", "front": "Is speed a base quantity or derived quantity?", "back": "Speed is a derived quantity."}, {"topic": "Base and Derived Quantities", "front": "Is density a base quantity or derived quantity?", "back": "Density is a derived quantity."}, {"topic": "Scalar and Vector", "front": "What is a scalar quantity?", "back": "A scalar quantity has magnitude but no direction."}, {"topic": "Scalar and Vector", "front": "Give examples of scalar quantities.", "back": "Speed, area, volume, density, temperature, and work."}, {"topic": "Scalar and Vector", "front": "What is a vector quantity?", "back": "A vector quantity has magnitude and direction."}, {"topic": "Scalar and Vector", "front": "Give examples of vector quantities.", "back": "Velocity, acceleration, force, and momentum."}, {"topic": "Scalar and Vector", "front": "Is force a scalar or vector quantity?", "back": "Force is a vector quantity."}, {"topic": "Scalar and Vector", "front": "Is temperature a scalar or vector quantity?", "back": "Temperature is a scalar quantity."}, {"topic": "Accuracy, Consistency and Sensitivity", "front": "What is sensitivity?", "back": "Sensitivity is the ability of an instrument to detect small changes."}, {"topic": "Accuracy, Consistency and Sensitivity", "front": "What is accuracy?", "back": "Accuracy is the degree of closeness of a measurement to the actual value."}, {"topic": "Accuracy, Consistency and Sensitivity", "front": "What is consistency?", "back": "Consistency is the degree of uniformity of repeated measurements."}, {"topic": "Accuracy, Consistency and Sensitivity", "front": "What happens when relative deviation increases?", "back": "Consistency decreases."}, {"topic": "Accuracy, Consistency and Sensitivity", "front": "What happens when error increases?", "back": "Accuracy decreases."}, {"topic": "Accuracy, Consistency and Sensitivity", "front": "What does it mean if a measurement is accurate and consistent?", "back": "The values are close to the actual value and the repeated readings are close to each other."}, {"topic": "Accuracy, Consistency and Sensitivity", "front": "What does it mean if a measurement is consistent but not accurate?", "back": "The readings are close to each other, but far from the actual value."}, {"topic": "Errors", "front": "What is systematic error?", "back": "Systematic error is an error that is always greater or always smaller than the actual value. Its magnitude is constant and appears in one direction."}, {"topic": "Errors", "front": "Can systematic error be reduced by taking the average?", "back": "No. Systematic error cannot be reduced by taking the average."}, {"topic": "Errors", "front": "Give examples of systematic error.", "back": "Zero error, wrong assumption, and wrong calibration."}, {"topic": "Errors", "front": "What is random error?", "back": "Random error is an error that is sometimes greater and sometimes smaller than the actual value. Its magnitude is not constant."}, {"topic": "Errors", "front": "Can random error be reduced by taking the average?", "back": "Yes. Random error can be reduced by taking the average."}, {"topic": "Errors", "front": "Give examples of random error.", "back": "Parallax error and mistake in calculation."}, {"topic": "Measuring Instruments", "front": "What is the sensitivity of a ruler?", "back": "0.1 cm."}, {"topic": "Measuring Instruments", "front": "What is the sensitivity of a vernier caliper?", "back": "0.01 cm."}, {"topic": "Measuring Instruments", "front": "What is the sensitivity of a micrometer screw gauge?", "back": "0.01 mm."}, {"topic": "Measuring Instruments", "front": "Which instrument has the highest sensitivity: ruler, vernier caliper, or micrometer screw gauge?", "back": "Micrometer screw gauge."}, {"topic": "Measuring Instruments", "front": "What is the function of the ratchet in a micrometer screw gauge?", "back": "The ratchet prevents excessive pressure from acting on the measuring object."}, {"topic": "Graph Relationship", "front": "What graph represents directly proportional relationship?", "back": "A straight line passing through the origin."}, {"topic": "Graph Relationship", "front": "What does linearly increase mean?", "back": "As x increases, y increases in a straight-line pattern."}, {"topic": "Graph Relationship", "front": "What does linearly decrease mean?", "back": "As x increases, y decreases in a straight-line pattern."}, {"topic": "Graph Relationship", "front": "What graph represents inversely proportional relationship?", "back": "A decreasing curve where y is proportional to 1/x."}, {"topic": "Graph Relationship", "front": "If y is inversely proportional to x, what happens to y when x increases?", "back": "y decreases."}];
+let deck = [...allCards];
+let index = 0;
+let flipped = false;
+let known = 0;
+let missed = 0;
+let quizMode = false;
+let answered = false;
+
+const el = (id) => document.getElementById(id);
+const flashcard = el('flashcard');
+
+function uniqueTopics() { return ['All Topics', ...Array.from(new Set(allCards.map(c => c.topic)))]; }
+function loadTopics() {
+  el('topicFilter').innerHTML = uniqueTopics().map(t => `<option value="${t}">${t}</option>`).join('');
+}
+function updateStats() {
+  el('totalCards').textContent = deck.length;
+  el('currentNo').textContent = deck.length ? index + 1 : 0;
+  el('knownNo').textContent = known;
+  el('missNo').textContent = missed;
+  const pct = deck.length ? ((index + 1) / deck.length) * 100 : 0;
+  el('progressFill').style.width = pct + '%';
+}
+function renderCard() {
+  if (!deck.length) return;
+  const c = deck[index];
+  el('frontTopic').textContent = c.topic;
+  el('backTopic').textContent = c.topic;
+  el('frontText').textContent = c.front;
+  el('backText').textContent = c.back;
+  el('frontCount').textContent = `${index + 1} / ${deck.length}`;
+  el('backCount').textContent = `${index + 1} / ${deck.length}`;
+  flipped = false;
+  flashcard.classList.remove('flipped');
+  updateStats();
+  renderList();
+}
+function renderList() {
+  el('cardList').innerHTML = deck.map((c,i) => `<div class="mini" onclick="jumpTo(${i})"><b>${i+1}. ${escapeHtml(c.front)}</b><span>${escapeHtml(c.topic)}</span></div>`).join('');
+}
+function escapeHtml(str) { return str.replace(/[&<>'"]/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[s])); }
+function flip() { flipped = !flipped; flashcard.classList.toggle('flipped', flipped); }
+function next() { index = (index + 1) % deck.length; renderCard(); }
+function prev() { index = (index - 1 + deck.length) % deck.length; renderCard(); }
+function shuffleDeck() {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  index = 0; renderCard();
+}
+function markKnown() { known++; next(); }
+function markMissed() { missed++; next(); }
+function resetScore() { known = 0; missed = 0; updateStats(); }
+function jumpTo(i) { index = i; renderCard(); window.scrollTo({top:0, behavior:'smooth'}); }
+function applyFilter() {
+  const t = el('topicFilter').value;
+  deck = t === 'All Topics' ? [...allCards] : allCards.filter(c => c.topic === t);
+  index = 0; resetScore(); renderCard();
+}
+function startQuiz() {
+  quizMode = !quizMode;
+  el('quizCard').classList.toggle('active', quizMode);
+  el('quizBtn').textContent = quizMode ? 'Stop Quiz Mode' : 'Start Quiz Mode';
+  if (quizMode) renderQuiz();
+}
+function renderQuiz() {
+  answered = false;
+  el('quizNext').style.display = 'none';
+  const c = deck[Math.floor(Math.random() * deck.length)];
+  const wrongs = allCards.filter(x => x.back !== c.back).sort(() => Math.random() - .5).slice(0,3).map(x => x.back);
+  const choices = [c.back, ...wrongs].sort(() => Math.random() - .5);
+  el('quizQuestion').textContent = c.front;
+  el('choices').innerHTML = choices.map(ans => `<button class="choice" data-correct="${ans === c.back}">${escapeHtml(ans)}</button>`).join('');
+  document.querySelectorAll('.choice').forEach(btn => btn.addEventListener('click', () => checkChoice(btn)));
+}
+function checkChoice(btn) {
+  if (answered) return;
+  answered = true;
+  const correct = btn.dataset.correct === 'true';
+  document.querySelectorAll('.choice').forEach(b => { if (b.dataset.correct === 'true') b.classList.add('correct'); });
+  if (!correct) btn.classList.add('wrong');
+  correct ? known++ : missed++;
+  updateStats();
+  el('quizNext').style.display = 'block';
+}
+
+el('flipBtn').addEventListener('click', flip);
+flashcard.addEventListener('click', flip);
+el('nextBtn').addEventListener('click', next);
+el('prevBtn').addEventListener('click', prev);
+el('shuffleBtn').addEventListener('click', shuffleDeck);
+el('knowBtn').addEventListener('click', markKnown);
+el('dontKnowBtn').addEventListener('click', markMissed);
+el('resetBtn').addEventListener('click', resetScore);
+el('topicFilter').addEventListener('change', applyFilter);
+el('quizBtn').addEventListener('click', startQuiz);
+el('quizNext').addEventListener('click', renderQuiz);
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); flip(); }
+  if (e.code === 'ArrowRight') next();
+  if (e.code === 'ArrowLeft') prev();
+});
+loadTopics();
+renderCard();
+</script>
+</body>
+</html>
